@@ -25,7 +25,16 @@ jobs:
       - run: pip install ruff mypy
       - run: ruff check .
       - run: ruff format --check .
+      - name: Check for Python source files
+        id: pyfiles
+        run: |
+          if find . -name "*.py" -not -path "./.git/*" | head -1 | grep -q .; then
+            echo "has_py=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_py=false" >> $GITHUB_OUTPUT
+          fi
       - run: mypy . --ignore-missing-imports
+        if: steps.pyfiles.outputs.has_py == 'true'
 
   test:
     runs-on: ubuntu-latest
@@ -38,5 +47,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Check if Python project
+        id: pyproject
+        run: |
+          if [ -f "pyproject.toml" ] || [ -f "setup.py" ]; then
+            echo "is_python=true" >> $GITHUB_OUTPUT
+          else
+            echo "is_python=false" >> $GITHUB_OUTPUT
+          fi
       - run: pip install -e ".[test]"
+        if: steps.pyproject.outputs.is_python == 'true'
       - run: python -m pytest tests/ -v --tb=short
+        if: steps.pyproject.outputs.is_python == 'true'
