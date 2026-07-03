@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hummbl.dev/schemas/governance.schema.json",
+  "title": "GovernanceYaml",
+  "description": "Package-level governance metadata schema for HUMMBL packages, MCP servers, CLIs, and agent runtimes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo", "governance"],
+  "properties": {
+    "repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "org", "description", "visibility", "class", "steward", "approving_human"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "org": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "visibility": { "type": "string", "enum": ["public", "private", "internal"] },
+        "class": { "type": "string", "enum": ["code/library", "code/app", "code/service", "docs", "config", "data", "schema", "fixture"] },
+        "steward": { "type": "string", "minLength": 1 },
+        "approving_human": { "type": "string", "minLength": 1 },
+        "standard_version": { "type": "string" },
+        "model_provider_neutral": { "type": "boolean" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string" },
+        "ci_receipt": { "type": "boolean" }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constitution", "agents"],
+      "properties": {
+        "constitution": { "type": "string" },
+        "doctrine": { "type": "string" },
+        "agents": { "type": "string" },
+        "krineia": { "type": "string" },
+        "receipts": { "type": "string" }
+      }
+    },
+    "safety_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kill_switch": { "type": "boolean" },
+        "circuit_breaker": { "type": "boolean" },
+        "human_approval_required": { "type": "boolean" },
+        "destructive_op_guard": { "type": "boolean" }
+      }
+    },
+    "cost_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "monthly_budget_usd": { "type": ["number", "null"], "minimum": 0 },
+        "per_call_limit_usd": { "type": ["number", "null"], "minimum": 0 },
+        "budget_halt_enabled": { "type": "boolean" }
+      }
+    },
+    "compliance_posture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frameworks": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["NIST-AI-RMF", "ISO-27001", "ISO-42001", "SOC2", "GDPR", "CCPA", "HIPAA", "EU-AI-Act"] }
+        },
+        "attestation_status": { "type": "string", "enum": ["none", "self-assessed", "third-party-attested"] }
+      }
+    },
+    "identity_and_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent_attribution": { "type": "boolean" },
+        "audit_log_retention_days": { "type": ["integer", "null"], "minimum": 0 },
+        "receipt_preservation": { "type": "boolean" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_of_truth": { "type": "string" },
+        "license": { "type": "string" },
+        "sbom_available": { "type": "boolean" }
+      }
+    },
+    "do_not_infer": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

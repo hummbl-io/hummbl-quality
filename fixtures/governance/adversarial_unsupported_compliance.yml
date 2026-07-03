@@ -1,0 +1,19 @@
+repo:
+  name: hummbl-adversarial
+  org: hummbl-dev
+  description: "Adversarial compliance claims"
+  visibility: public
+  class: code/library
+  steward: HUMMBL Research Institute
+  approving_human: Reuben Bowlby
+
+governance:
+  constitution: CONSTITUTION.md
+  agents: AGENTS.md
+
+compliance_posture:
+  frameworks:
+    - SOC2
+    - HIPAA
+    - FakeFramework-9000
+  attestation_status: self-assessed
