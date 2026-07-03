@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hummbl.dev/schemas/agent_attribution_evidence.schema.json",
+  "title": "AgentAttributionEvidence",
+  "description": "Multi-signal receipt for attributing work to agent/AI assistance without overclaiming certainty.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "subject_type",
+    "subject_ref",
+    "evaluated_at",
+    "confidence",
+    "uncertainty",
+    "signals"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "subject_type": {
+      "type": "string",
+      "enum": ["pull_request", "commit", "issue", "review", "workflow_run"]
+    },
+    "subject_ref": { "type": "string", "minLength": 1 },
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "confidence": {
+      "type": "string",
+      "enum": ["declared", "strong", "moderate", "weak", "unknown", "none"]
+    },
+    "uncertainty": { "type": "string", "minLength": 1 },
+    "do_not_infer": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "signals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["declared_agent", "author_account", "commit_message_marker", "branch_marker", "generated_file_marker", "pr_template_marker", "tool_receipt_pointer"],
+      "properties": {
+        "declared_agent": {
+          "type": ["string", "null"],
+          "description": "Explicit agent/tool declaration, if any"
+        },
+        "author_account": {
+          "type": "string",
+          "minLength": 1,
+          "description": "GitHub author or committer account"
+        },
+        "commit_message_marker": {
+          "type": ["string", "null"],
+          "description": "Declared generator/co-author/trailer markers"
+        },
+        "branch_marker": {
+          "type": ["string", "null"],
+          "description": "Branch naming evidence"
+        },
+        "generated_file_marker": {
+          "type": ["string", "null"],
+          "description": "File headers, receipts, or generated-output notices"
+        },
+        "pr_template_marker": {
+          "type": ["string", "null"],
+          "description": "PR checklist or metadata declaration"
+        },
+        "tool_receipt_pointer": {
+          "type": ["string", "null"],
+          "description": "Pointer to agent/tool execution receipt, if available"
+        }
+      }
+    },
+    "review_lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author_lane": { "type": "string" },
+        "reviewer_lane": { "type": "string" },
+        "independent": { "type": "boolean" }
+      }
+    },
+    "receipt_ref": { "type": ["string", "null"] }
+  }
+}

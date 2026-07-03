@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "attr-002",
+  "subject_type": "commit",
+  "subject_ref": "hummbl-dev/hummbl-quality@abc1234",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "confidence": "moderate",
+  "uncertainty": "Branch naming pattern 'feat/devin/' suggests agent assistance but no explicit declaration in commit message. Could be human using agent naming convention.",
+  "do_not_infer": [
+    "Do not assume the commit was authored by an agent based solely on branch naming",
+    "Do not attribute to a specific agent without a declared_agent or tool_receipt_pointer"
+  ],
+  "signals": {
+    "declared_agent": null,
+    "author_account": "hummbl-dev",
+    "commit_message_marker": null,
+    "branch_marker": "feat/devin/issue-4-agent-attribution-receipt",
+    "generated_file_marker": null,
+    "pr_template_marker": null,
+    "tool_receipt_pointer": null
+  },
+  "review_lane": {
+    "author_lane": "unattributed",
+    "reviewer_lane": "pending",
+    "independent": true
+  },
+  "receipt_ref": null
+}

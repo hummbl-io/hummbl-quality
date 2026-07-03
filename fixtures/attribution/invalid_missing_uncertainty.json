@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "attr-bad-001",
+  "subject_type": "pull_request",
+  "subject_ref": "hummbl-dev/hummbl-quality#999",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "confidence": "strong",
+  "uncertainty": "",
+  "signals": {
+    "declared_agent": null,
+    "author_account": "hummbl-dev",
+    "commit_message_marker": null,
+    "branch_marker": null,
+    "generated_file_marker": null,
+    "pr_template_marker": null,
+    "tool_receipt_pointer": null
+  }
+}

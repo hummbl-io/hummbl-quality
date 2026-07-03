@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "attr-bad-002",
+  "subject_type": "pull_request",
+  "subject_ref": "hummbl-dev/hummbl-quality#998",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "confidence": "moderate",
+  "uncertainty": "Inferred from branch naming pattern only.",
+  "do_not_infer": [],
+  "signals": {
+    "declared_agent": null,
+    "author_account": "hummbl-dev",
+    "commit_message_marker": null,
+    "branch_marker": "feat/devin/some-branch",
+    "generated_file_marker": null,
+    "pr_template_marker": null,
+    "tool_receipt_pointer": null
+  }
+}
