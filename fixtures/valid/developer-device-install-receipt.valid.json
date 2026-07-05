@@ -1,0 +1,13 @@
+{
+  "receipt_id": "dir-4f3a9c1b-7e2d-4a1f-bb88-2c9e1d7a3f04",
+  "platform": "darwin",
+  "installer_source": "homebrew",
+  "installer_url": "https://github.com/hummbl-dev/hummbl-agent/releases/download/v0.1.0/hummbl-agent-darwin.tar.gz",
+  "verification_hashes": {
+    "sha256": "9e86d5b62e1a3c8f2b0c6a9e5f4d3c2b1a0987654321abcdef0123456789abcd"
+  },
+  "scope": "device",
+  "date": "2026-07-04",
+  "review_outcome": "approved",
+  "reviewer": "Reuben Bowlby"
+}
