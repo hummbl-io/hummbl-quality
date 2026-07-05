@@ -1,0 +1,9 @@
+{
+  "tier": "T2",
+  "label": "partial",
+  "sub_label": "partial",
+  "raw_status": "skipped",
+  "resolved_at": "2025-01-15T14:32:00Z",
+  "corroborated": false,
+  "notes": "Matrix build: 2 of 3 required jobs success, third required job skipped (OS excluded)."
+}
