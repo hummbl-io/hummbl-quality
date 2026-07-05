@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hummbl.dev/schemas/developer-device-install-receipt-v0.1.json",
+  "title": "Developer Device Install Receipt v0.1",
+  "description": "Admission-control artifact required before enabling broad agent tooling on a local execution device.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "platform",
+    "installer_source",
+    "installer_url",
+    "verification_hashes",
+    "scope",
+    "date",
+    "review_outcome",
+    "reviewer"
+  ],
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the receipt, e.g. dir-<uuid hex>."
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["darwin", "linux", "windows"],
+      "description": "Operating system family of the device."
+    },
+    "installer_source": {
+      "type": "string",
+      "enum": ["homebrew", "scoop", "winget", "nix", "manual"],
+      "description": "Package manager or distribution channel used for the install."
+    },
+    "installer_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^(https|file)://",
+      "minLength": 1,
+      "description": "Absolute URL the installer artifact was fetched from."
+    },
+    "verification_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256"],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 hex digest (lowercase, 64 chars) of the installer artifact."
+        },
+        "sha512": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$",
+          "description": "Optional SHA-512 hex digest (lowercase, 128 chars)."
+        }
+      },
+      "description": "Map of hash algorithm name to hex digest. sha256 is mandatory."
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["agent", "device", "user"],
+      "description": "Blast radius of the install."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "ISO 8601 date (YYYY-MM-DD) of the install."
+    },
+    "review_outcome": {
+      "type": "string",
+      "enum": ["approved", "rejected", "pending"],
+      "description": "Result of human review. Only 'approved' admits the device."
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human reviewer identity (name or handle). Must be a human, not an agent."
+    }
+  }
+}

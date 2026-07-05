@@ -1,0 +1,12 @@
+{
+  "receipt_id": "dir-bad-0001",
+  "platform": "windows",
+  "installer_source": "winget",
+  "installer_url": "https://github.com/hummbl-dev/hummbl-agent/releases/download/v0.1.0/hummbl-agent-windows.zip",
+  "verification_hashes": {
+    "sha256": "1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff"
+  },
+  "scope": "agent",
+  "date": "2026-07-04",
+  "reviewer": "Reuben Bowlby"
+}
