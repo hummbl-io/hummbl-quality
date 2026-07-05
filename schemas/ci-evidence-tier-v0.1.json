@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hummbl.dev/schemas/ci-evidence-tier-v0.1.json",
+  "title": "ci_evidence_tier",
+  "description": "Canonical CI evidence tier vocabulary (v0.1). Normalizes raw CI statuses into a shared set of evidence tiers used by scan, CI, and quality decisions. See docs/reference/ci-evidence-tier-v0.1.md.",
+  "type": "object",
+  "required": ["tier", "label", "raw_status", "resolved_at"],
+  "additionalProperties": false,
+  "properties": {
+    "tier": {
+      "type": "string",
+      "description": "Evidence tier identifier from the closed set T0..T5.",
+      "enum": ["T0", "T1", "T2", "T3", "T4", "T5"]
+    },
+    "label": {
+      "type": "string",
+      "description": "Human-readable tier label.",
+      "enum": [
+        "verified-pass",
+        "pass",
+        "partial",
+        "conditional",
+        "missing",
+        "blocked",
+        "failed",
+        "noise",
+        "unknown"
+      ]
+    },
+    "sub_label": {
+      "type": ["string", "null"],
+      "description": "Optional sub-label distinguishing cases that share a tier (e.g. missing vs blocked under T3).",
+      "enum": ["missing", "blocked", "partial", "conditional", "noise", "unknown", null]
+    },
+    "raw_status": {
+      "type": "string",
+      "description": "Raw CI status observed from the provider (success, failure, neutral, skipped, stale, pending, error) or an aggregate description.",
+      "examples": ["success", "failure", "neutral", "skipped", "stale", "pending", "error"]
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp at which the tier was resolved."
+    },
+    "corroborated": {
+      "type": "boolean",
+      "description": "True when the result has independent corroboration (required to promote T1 to T0).",
+      "default": false
+    },
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Optional free-form note, e.g. preserved ad-hoc wording from migration."
+    }
+  },
+  "$defs": {
+    "tier_label_mapping": {
+      "description": "Canonical mapping from tier to allowed primary labels.",
+      "T0": ["verified-pass"],
+      "T1": ["pass"],
+      "T2": ["partial", "conditional"],
+      "T3": ["missing", "blocked"],
+      "T4": ["failed"],
+      "T5": ["noise", "unknown"]
+    },
+    "raw_status_mapping": {
+      "description": "Canonical mapping from raw CI status to tier.",
+      "success": "T1",
+      "failure": "T4",
+      "error": "T4",
+      "neutral": "T2",
+      "skipped": "T2",
+      "pending": "T3",
+      "stale": "T5"
+    }
+  }
+}
