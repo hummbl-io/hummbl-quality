@@ -16,16 +16,65 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REQUIRED_REPO_FIELDS = ("name", "org", "description", "visibility", "class", "steward", "approving_human")
+REQUIRED_REPO_FIELDS = (
+    "name",
+    "org",
+    "description",
+    "visibility",
+    "class",
+    "steward",
+    "approving_human",
+)
 REQUIRED_GOVERNANCE_FIELDS = ("constitution", "agents")
 
-VALID_FRAMEWORKS = {"NIST-AI-RMF", "ISO-27001", "ISO-42001", "SOC2", "GDPR", "CCPA", "HIPAA", "EU-AI-Act"}
+VALID_FRAMEWORKS = {
+    "NIST-AI-RMF",
+    "ISO-27001",
+    "ISO-42001",
+    "SOC2",
+    "GDPR",
+    "CCPA",
+    "HIPAA",
+    "EU-AI-Act",
+}
 VALID_ATTESTATION = {"none", "self-assessed", "third-party-attested"}
+VALID_VISIBILITY = {"public", "private", "internal"}
+VALID_CLASS = {
+    "code/library",
+    "code/app",
+    "code/service",
+    "docs",
+    "config",
+    "data",
+    "schema",
+    "fixture",
+}
+
+
+def _strip_comment(line: str) -> str:
+    """Strip a trailing ``#`` comment without cutting inside quoted scalars.
+
+    A ``#`` begins a comment only when it is at the start of the line or
+    preceded by whitespace and not inside a single- or double-quoted span.
+    """
+    in_single = in_double = False
+    for i, ch in enumerate(line):
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif (
+            ch == "#"
+            and not in_single
+            and not in_double
+            and (i == 0 or line[i - 1] in " \t")
+        ):
+            return line[:i]
+    return line
 
 
 def _parse_scalar(value: str) -> Any:
@@ -66,7 +115,7 @@ def _minimal_yaml_parse(text: str) -> dict[str, Any]:
     """
     lines: list[tuple[int, str]] = []
     for raw in text.splitlines():
-        stripped = raw.split("#")[0].rstrip()
+        stripped = _strip_comment(raw).rstrip()
         if not stripped.strip():
             continue
         indent = len(stripped) - len(stripped.lstrip())
@@ -157,9 +206,13 @@ def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-SCHEMA-VALID: top-level structure
     if "repo" not in payload:
-        violations.append(_violation("G-SCHEMA-VALID", "missing required top-level field: repo"))
+        violations.append(
+            _violation("G-SCHEMA-VALID", "missing required top-level field: repo")
+        )
     if "governance" not in payload:
-        violations.append(_violation("G-SCHEMA-VALID", "missing required top-level field: governance"))
+        violations.append(
+            _violation("G-SCHEMA-VALID", "missing required top-level field: governance")
+        )
 
     repo = payload.get("repo", {})
     if not isinstance(repo, dict):
@@ -168,7 +221,22 @@ def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
 
     for field in REQUIRED_REPO_FIELDS:
         if field not in repo:
-            violations.append(_violation("G-SCHEMA-VALID", f"repo missing required field: {field}"))
+            violations.append(
+                _violation("G-SCHEMA-VALID", f"repo missing required field: {field}")
+            )
+
+    # G-SCHEMA-VALID: enum-constrained repo fields (parity with governance.schema.json)
+    visibility = repo.get("visibility")
+    if visibility is not None and visibility not in VALID_VISIBILITY:
+        violations.append(
+            _violation("G-SCHEMA-VALID", f"invalid repo.visibility: {visibility}")
+        )
+
+    repo_class = repo.get("class")
+    if repo_class is not None and repo_class not in VALID_CLASS:
+        violations.append(
+            _violation("G-SCHEMA-VALID", f"invalid repo.class: {repo_class}")
+        )
 
     governance = payload.get("governance", {})
     if not isinstance(governance, dict):
@@ -177,11 +245,20 @@ def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
 
     for field in REQUIRED_GOVERNANCE_FIELDS:
         if field not in governance:
-            violations.append(_violation("G-SCHEMA-VALID", f"governance missing required field: {field}"))
+            violations.append(
+                _violation(
+                    "G-SCHEMA-VALID", f"governance missing required field: {field}"
+                )
+            )
 
     # G-APPROVING-HUMAN-DECLARED
     if not repo.get("approving_human"):
-        violations.append(_violation("G-APPROVING-HUMAN-DECLARED", "repo.approving_human must be a non-empty string"))
+        violations.append(
+            _violation(
+                "G-APPROVING-HUMAN-DECLARED",
+                "repo.approving_human must be a non-empty string",
+            )
+        )
 
     # G-COMPLIANCE-CLAIMS-SUPPORTED
     compliance = payload.get("compliance_posture", {})
@@ -189,29 +266,53 @@ def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
         frameworks = compliance.get("frameworks", [])
         attestation = compliance.get("attestation_status", "none")
         if attestation not in VALID_ATTESTATION:
-            violations.append(_violation("G-COMPLIANCE-CLAIMS-SUPPORTED", f"invalid attestation_status: {attestation}"))
+            violations.append(
+                _violation(
+                    "G-COMPLIANCE-CLAIMS-SUPPORTED",
+                    f"invalid attestation_status: {attestation}",
+                )
+            )
 
         if isinstance(frameworks, list):
             for fw in frameworks:
                 if fw not in VALID_FRAMEWORKS:
-                    violations.append(_violation("G-COMPLIANCE-CLAIMS-SUPPORTED", f"unsupported framework: {fw}"))
+                    violations.append(
+                        _violation(
+                            "G-COMPLIANCE-CLAIMS-SUPPORTED",
+                            f"unsupported framework: {fw}",
+                        )
+                    )
 
     # G-DO-NOT-INFER-PRESENT
     do_not_infer = payload.get("do_not_infer", [])
     if not isinstance(do_not_infer, list):
-        violations.append(_violation("G-DO-NOT-INFER-PRESENT", "do_not_infer must be a list"))
+        violations.append(
+            _violation("G-DO-NOT-INFER-PRESENT", "do_not_infer must be a list")
+        )
     elif len(do_not_infer) == 0:
-        violations.append(_violation("G-DO-NOT-INFER-PRESENT", "do_not_infer should have at least one boundary", "warning"))
+        violations.append(
+            _violation(
+                "G-DO-NOT-INFER-PRESENT",
+                "do_not_infer should have at least one boundary",
+                "warning",
+            )
+        )
 
     # G-SAFETY-CONTROLS-DECLARED
     safety = payload.get("safety_controls", {})
     if isinstance(safety, dict) and not safety:
-        violations.append(_violation("G-SAFETY-CONTROLS-DECLARED", "safety_controls is empty", "warning"))
+        violations.append(
+            _violation(
+                "G-SAFETY-CONTROLS-DECLARED", "safety_controls is empty", "warning"
+            )
+        )
 
     # G-COST-LIMITS-DECLARED
     cost = payload.get("cost_limits", {})
     if isinstance(cost, dict) and not cost:
-        violations.append(_violation("G-COST-LIMITS-DECLARED", "cost_limits is empty", "warning"))
+        violations.append(
+            _violation("G-COST-LIMITS-DECLARED", "cost_limits is empty", "warning")
+        )
 
     errors = [v for v in violations if v["severity"] == "error"]
     warnings = [v for v in violations if v["severity"] == "warning"]
@@ -243,7 +344,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("governance_file", help="Path to a governance.yml file")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on errors")
-    parser.add_argument("--receipt", action="store_true", help="Emit validation receipt as JSON")
+    parser.add_argument(
+        "--receipt", action="store_true", help="Emit validation receipt as JSON"
+    )
     args = parser.parse_args(argv)
 
     file_path = Path(args.governance_file)
@@ -253,9 +356,23 @@ def main(argv: list[str] | None = None) -> int:
     payload = _minimal_yaml_parse(text)
 
     if not isinstance(payload, dict):
-        print(json.dumps({"valid": False, "error_count": 1, "warning_count": 0, "violations": [
-            {"gate": "G-SCHEMA-VALID", "message": "governance file must parse to a YAML object", "severity": "error"}
-        ]}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "valid": False,
+                    "error_count": 1,
+                    "warning_count": 0,
+                    "violations": [
+                        {
+                            "gate": "G-SCHEMA-VALID",
+                            "message": "governance file must parse to a YAML object",
+                            "severity": "error",
+                        }
+                    ],
+                },
+                indent=2,
+            )
+        )
         return 1 if args.strict else 0
 
     result = validate_governance_yml(payload)
