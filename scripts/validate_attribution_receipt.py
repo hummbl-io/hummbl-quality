@@ -48,22 +48,32 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     for field in REQUIRED_TOP_FIELDS:
         if field not in payload:
-            violations.append(_violation("G-SCHEMA-VALID", f"missing required field: {field}"))
+            violations.append(
+                _violation("G-SCHEMA-VALID", f"missing required field: {field}")
+            )
 
     # G-CONFIDENCE-VALID
     confidence = payload.get("confidence")
     if confidence not in VALID_CONFIDENCE:
-        violations.append(_violation("G-CONFIDENCE-VALID", f"invalid confidence: {confidence}"))
+        violations.append(
+            _violation("G-CONFIDENCE-VALID", f"invalid confidence: {confidence}")
+        )
 
     # G-UNCERTAINTY-REQUIRED
     uncertainty = payload.get("uncertainty")
     if not uncertainty or not isinstance(uncertainty, str) or not uncertainty.strip():
-        violations.append(_violation("G-UNCERTAINTY-REQUIRED", "uncertainty must be a non-empty string"))
+        violations.append(
+            _violation(
+                "G-UNCERTAINTY-REQUIRED", "uncertainty must be a non-empty string"
+            )
+        )
 
     # G-SUBJECT-TYPE-VALID
     subject_type = payload.get("subject_type")
     if subject_type not in VALID_SUBJECT_TYPES:
-        violations.append(_violation("G-SUBJECT-TYPE-VALID", f"invalid subject_type: {subject_type}"))
+        violations.append(
+            _violation("G-SUBJECT-TYPE-VALID", f"invalid subject_type: {subject_type}")
+        )
 
     # G-SIGNALS-PRESENT
     signals = payload.get("signals")
@@ -73,7 +83,9 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     for field in REQUIRED_SIGNAL_FIELDS:
         if field not in signals:
-            violations.append(_violation("G-SIGNALS-PRESENT", f"signals missing field: {field}"))
+            violations.append(
+                _violation("G-SIGNALS-PRESENT", f"signals missing field: {field}")
+            )
 
     # G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION
     do_not_infer = payload.get("do_not_infer", [])
@@ -120,7 +132,9 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("receipt_path", help="Path to an agent attribution evidence JSON file")
+    parser.add_argument(
+        "receipt_path", help="Path to an agent attribution evidence JSON file"
+    )
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on errors")
     args = parser.parse_args(argv)
 

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hummbl-quality"
+version = "0.1.0"
+description = "HUMMBL quality gates and validation tooling"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+# Validators live in scripts/ and are exercised via tests/conftest.py path
+# injection rather than being installed as an importable package.
+py-modules = []
