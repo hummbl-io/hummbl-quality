@@ -28,9 +28,19 @@ def validate_review_independence(payload: dict[str, Any]) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
 
     required = (
-        "schema_version", "receipt_id", "pr_number", "repo", "agentic_state",
-        "author_lane", "reviewer_lane", "independent", "ci_state",
-        "human_approval_boundary", "merge_decision", "evaluated_at", "uncertainty",
+        "schema_version",
+        "receipt_id",
+        "pr_number",
+        "repo",
+        "agentic_state",
+        "author_lane",
+        "reviewer_lane",
+        "independent",
+        "ci_state",
+        "human_approval_boundary",
+        "merge_decision",
+        "evaluated_at",
+        "uncertainty",
     )
     for field in required:
         if field not in payload:
@@ -39,73 +49,139 @@ def validate_review_independence(payload: dict[str, Any]) -> dict[str, Any]:
     # G-AGENTIC-STATE-VALID
     agentic_state = payload.get("agentic_state")
     if agentic_state not in VALID_AGENTIC_STATES and "agentic_state" in payload:
-        violations.append(_v("G-AGENTIC-STATE-VALID", f"invalid agentic_state: {agentic_state}"))
+        violations.append(
+            _v("G-AGENTIC-STATE-VALID", f"invalid agentic_state: {agentic_state}")
+        )
 
     # G-LANE-TYPES-VALID
     author_lane = payload.get("author_lane", {})
     reviewer_lane = payload.get("reviewer_lane", {})
-    if isinstance(author_lane, dict) and author_lane.get("lane_type") not in VALID_LANE_TYPES and "lane_type" in author_lane:
-        violations.append(_v("G-LANE-TYPE-VALID", f"invalid author_lane.lane_type: {author_lane.get('lane_type')}"))
-    if isinstance(reviewer_lane, dict) and reviewer_lane.get("lane_type") not in VALID_LANE_TYPES and "lane_type" in reviewer_lane:
-        violations.append(_v("G-LANE-TYPE-VALID", f"invalid reviewer_lane.lane_type: {reviewer_lane.get('lane_type')}"))
+    if (
+        isinstance(author_lane, dict)
+        and author_lane.get("lane_type") not in VALID_LANE_TYPES
+        and "lane_type" in author_lane
+    ):
+        violations.append(
+            _v(
+                "G-LANE-TYPE-VALID",
+                f"invalid author_lane.lane_type: {author_lane.get('lane_type')}",
+            )
+        )
+    if (
+        isinstance(reviewer_lane, dict)
+        and reviewer_lane.get("lane_type") not in VALID_LANE_TYPES
+        and "lane_type" in reviewer_lane
+    ):
+        violations.append(
+            _v(
+                "G-LANE-TYPE-VALID",
+                f"invalid reviewer_lane.lane_type: {reviewer_lane.get('lane_type')}",
+            )
+        )
 
     # G-SELF-REVIEW-DETECTED
     author_actor = author_lane.get("actor", "") if isinstance(author_lane, dict) else ""
-    reviewer_actor = reviewer_lane.get("actor", "") if isinstance(reviewer_lane, dict) else ""
-    author_type = author_lane.get("lane_type", "") if isinstance(author_lane, dict) else ""
-    reviewer_type = reviewer_lane.get("lane_type", "") if isinstance(reviewer_lane, dict) else ""
+    reviewer_actor = (
+        reviewer_lane.get("actor", "") if isinstance(reviewer_lane, dict) else ""
+    )
 
-    same_account = author_actor == reviewer_actor and author_actor
-    same_lane_type = author_type == reviewer_type and author_type
-    # Self-review: same account, OR same agent/bot account+type (different accounts but same agent)
-    self_review = same_account
+    # Self-review is defined as the same account authoring and reviewing. Two
+    # different accounts are treated as independent even if both are agent/bot
+    # lanes, per the documented design decision.
+    self_review = bool(author_actor) and author_actor == reviewer_actor
 
     if self_review and payload.get("independent") is True:
-        violations.append(_v("G-SELF-REVIEW-DETECTED", "independent=true but author and reviewer are the same account or same agent/bot lane"))
+        violations.append(
+            _v(
+                "G-SELF-REVIEW-DETECTED",
+                "independent=true but author and reviewer are the same account",
+            )
+        )
 
     # G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW
     if agentic_state in {"declared", "inferred"} and not self_review:
         if payload.get("independent") is False:
-            violations.append(_v("G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW", f"agentic_state '{agentic_state}' requires independent review but independent=false"))
+            violations.append(
+                _v(
+                    "G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW",
+                    f"agentic_state '{agentic_state}' requires independent review but independent=false",
+                )
+            )
 
     # G-SELF-REVIEW-BLOCKS-MERGE (only for agentic PRs)
-    if self_review and agentic_state in {"declared", "inferred"} and payload.get("merge_decision") == "allow":
-        violations.append(_v("G-SELF-REVIEW-BLOCKS-MERGE", "agentic self-review detected but merge_decision is allow — must block, warn, or hold"))
+    if (
+        self_review
+        and agentic_state in {"declared", "inferred"}
+        and payload.get("merge_decision") == "allow"
+    ):
+        violations.append(
+            _v(
+                "G-SELF-REVIEW-BLOCKS-MERGE",
+                "agentic self-review detected but merge_decision is allow — must block, warn, or hold",
+            )
+        )
 
     # G-CI-STATE-VALID
     ci = payload.get("ci_state", {})
-    if isinstance(ci, dict) and ci.get("status") not in VALID_CI_STATES and "status" in ci:
-        violations.append(_v("G-CI-STATE-VALID", f"invalid ci_state.status: {ci.get('status')}"))
+    if (
+        isinstance(ci, dict)
+        and ci.get("status") not in VALID_CI_STATES
+        and "status" in ci
+    ):
+        violations.append(
+            _v("G-CI-STATE-VALID", f"invalid ci_state.status: {ci.get('status')}")
+        )
 
     # G-MERGE-DECISION-VALID
     decision = payload.get("merge_decision")
     if decision not in VALID_MERGE_DECISIONS and "merge_decision" in payload:
-        violations.append(_v("G-MERGE-DECISION-VALID", f"invalid merge_decision: {decision}"))
+        violations.append(
+            _v("G-MERGE-DECISION-VALID", f"invalid merge_decision: {decision}")
+        )
 
     # G-HUMAN-APPROVAL-CONSISTENCY
     hab = payload.get("human_approval_boundary", {})
     if isinstance(hab, dict):
         if hab.get("required") and not hab.get("provided") and decision == "allow":
-            violations.append(_v("G-HUMAN-APPROVAL-CONSISTENCY", "human approval required but not provided, yet merge_decision is allow"))
+            violations.append(
+                _v(
+                    "G-HUMAN-APPROVAL-CONSISTENCY",
+                    "human approval required but not provided, yet merge_decision is allow",
+                )
+            )
 
     # G-UNCERTAINTY-REQUIRED
     uncertainty = payload.get("uncertainty")
     if not uncertainty or not isinstance(uncertainty, str) or not uncertainty.strip():
-        violations.append(_v("G-UNCERTAINTY-REQUIRED", "uncertainty must be a non-empty string"))
+        violations.append(
+            _v("G-UNCERTAINTY-REQUIRED", "uncertainty must be a non-empty string")
+        )
 
     # G-DO-NOT-INFER-FOR-INFERRED
     do_not_infer = payload.get("do_not_infer", [])
     if agentic_state == "inferred":
         if not isinstance(do_not_infer, list) or len(do_not_infer) == 0:
-            violations.append(_v("G-DO-NOT-INFER-FOR-INFERRED", "agentic_state 'inferred' requires at least one do_not_infer boundary"))
+            violations.append(
+                _v(
+                    "G-DO-NOT-INFER-FOR-INFERRED",
+                    "agentic_state 'inferred' requires at least one do_not_infer boundary",
+                )
+            )
 
     errors = [v for v in violations if v["severity"] == "error"]
-    return {"valid": len(errors) == 0, "error_count": len(errors), "warning_count": 0, "violations": violations}
+    return {
+        "valid": len(errors) == 0,
+        "error_count": len(errors),
+        "warning_count": 0,
+        "violations": violations,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("receipt_path", help="Path to a PR review independence receipt JSON file")
+    parser.add_argument(
+        "receipt_path", help="Path to a PR review independence receipt JSON file"
+    )
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on errors")
     args = parser.parse_args(argv)
 
