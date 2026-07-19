@@ -7,8 +7,11 @@ valid/invalid outcome plus the gate IDs the PR body documents.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 import validate_review_independence as v
 
@@ -46,3 +49,32 @@ def test_invalid_self_review_allow() -> None:
     assert "G-SELF-REVIEW-DETECTED" in gates
     assert "G-SELF-REVIEW-BLOCKS-MERGE" in gates
     assert "G-HUMAN-APPROVAL-CONSISTENCY" in gates
+
+
+@pytest.mark.parametrize(
+    ("mutate", "description"),
+    [
+        (lambda receipt: receipt.update({"unexpected": True}), "unknown top-level key"),
+        (lambda receipt: receipt.pop("author_lane"), "missing required field"),
+        (lambda receipt: receipt.update({"pr_number": "11"}), "wrong integer type"),
+        (lambda receipt: receipt["author_lane"].pop("actor"), "missing nested key"),
+        (lambda receipt: receipt["author_lane"].update({"extra": "no"}), "unknown nested key"),
+        (lambda receipt: receipt.update({"evaluated_at": "not-a-date"}), "invalid date-time"),
+        (lambda receipt: receipt.update({"receipt_id": ""}), "empty constrained string"),
+        (lambda receipt: receipt.update({"evidence_pointers": [1]}), "invalid array item type"),
+    ],
+)
+def test_schema_contract_is_enforced(
+    mutate: Any, description: str
+) -> None:
+    """Every receipt accepted by the executable gate must satisfy its schema."""
+    receipt = json.loads(
+        (FIXTURES / "valid_declared_independent.json").read_text(encoding="utf-8")
+    )
+    receipt = deepcopy(receipt)
+    mutate(receipt)
+
+    result = v.validate_review_independence(receipt)
+
+    assert result["valid"] is False, description
+    assert any(item["gate"] == "G-SCHEMA-PARITY" for item in result["violations"])

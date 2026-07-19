@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,14 +19,104 @@ VALID_AGENTIC_STATES = {"declared", "inferred", "unknown", "not_agentic"}
 VALID_LANE_TYPES = {"human", "agent", "bot", "unknown"}
 VALID_CI_STATES = {"passed", "failed", "pending", "skipped", "none"}
 VALID_MERGE_DECISIONS = {"allow", "block", "warn", "hold", "escalate"}
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "schemas"
+    / "pr_review_independence_receipt.schema.json"
+)
 
 
 def _v(gate: str, msg: str, severity: str = "error") -> dict[str, str]:
     return {"gate": gate, "message": msg, "severity": severity}
 
 
-def validate_review_independence(payload: dict[str, Any]) -> dict[str, Any]:
+def _is_type(value: Any, expected: str) -> bool:
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "null":
+        return value is None
+    raise ValueError(f"unsupported schema type: {expected}")
+
+
+def _is_date_time(value: str) -> bool:
+    """Apply the JSON Schema date-time constraint without a runtime dependency."""
+    if "T" not in value:
+        return False
+    candidate = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        return datetime.fromisoformat(candidate).tzinfo is not None
+    except ValueError:
+        return False
+
+
+def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    """Validate the subset of JSON Schema used by this checked-in contract."""
+    errors: list[str] = []
+    expected_types = schema.get("type")
+    if expected_types is not None:
+        allowed = [expected_types] if isinstance(expected_types, str) else expected_types
+        if not any(_is_type(value, expected) for expected in allowed):
+            return [f"{path}: expected type {' or '.join(allowed)}"]
+
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path}: value is not in the allowed enum")
+    if "minLength" in schema and isinstance(value, str) and len(value) < schema["minLength"]:
+        errors.append(f"{path}: string is shorter than minLength {schema['minLength']}")
+    if "minimum" in schema and isinstance(value, (int, float)) and not isinstance(value, bool):
+        if value < schema["minimum"]:
+            errors.append(f"{path}: number is below minimum {schema['minimum']}")
+    if schema.get("format") == "date-time" and isinstance(value, str) and not _is_date_time(value):
+        errors.append(f"{path}: invalid date-time")
+
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        for field in schema.get("required", []):
+            if field not in value:
+                errors.append(f"{path}: missing required field {field}")
+        if schema.get("additionalProperties") is False:
+            for field in value:
+                if field not in properties:
+                    errors.append(f"{path}: unknown field {field}")
+        for field, field_schema in properties.items():
+            if field in value:
+                errors.extend(_schema_errors(value[field], field_schema, f"{path}.{field}"))
+
+    if isinstance(value, list) and "items" in schema:
+        for index, item in enumerate(value):
+            errors.extend(_schema_errors(item, schema["items"], f"{path}[{index}]"))
+    return errors
+
+
+def _schema_violations(payload: Any) -> list[dict[str, str]]:
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return [_v("G-SCHEMA-PARITY", message) for message in _schema_errors(payload, schema)]
+
+
+def validate_review_independence(payload: Any) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
+
+    # The checked-in JSON Schema is the structural contract. Validate it first
+    # so this executable gate cannot accept receipts the published schema rejects.
+    violations.extend(_schema_violations(payload))
+    if violations:
+        return {
+            "valid": False,
+            "error_count": len(violations),
+            "warning_count": 0,
+            "violations": violations,
+        }
+
+    assert isinstance(payload, dict)
 
     required = (
         "schema_version",
