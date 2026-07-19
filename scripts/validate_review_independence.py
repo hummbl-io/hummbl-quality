@@ -64,18 +64,32 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
     errors: list[str] = []
     expected_types = schema.get("type")
     if expected_types is not None:
-        allowed = [expected_types] if isinstance(expected_types, str) else expected_types
+        allowed = (
+            [expected_types] if isinstance(expected_types, str) else expected_types
+        )
         if not any(_is_type(value, expected) for expected in allowed):
             return [f"{path}: expected type {' or '.join(allowed)}"]
 
     if "enum" in schema and value not in schema["enum"]:
         errors.append(f"{path}: value is not in the allowed enum")
-    if "minLength" in schema and isinstance(value, str) and len(value) < schema["minLength"]:
+    if (
+        "minLength" in schema
+        and isinstance(value, str)
+        and len(value) < schema["minLength"]
+    ):
         errors.append(f"{path}: string is shorter than minLength {schema['minLength']}")
-    if "minimum" in schema and isinstance(value, (int, float)) and not isinstance(value, bool):
+    if (
+        "minimum" in schema
+        and isinstance(value, (int, float))
+        and not isinstance(value, bool)
+    ):
         if value < schema["minimum"]:
             errors.append(f"{path}: number is below minimum {schema['minimum']}")
-    if schema.get("format") == "date-time" and isinstance(value, str) and not _is_date_time(value):
+    if (
+        schema.get("format") == "date-time"
+        and isinstance(value, str)
+        and not _is_date_time(value)
+    ):
         errors.append(f"{path}: invalid date-time")
 
     if isinstance(value, dict):
@@ -89,7 +103,9 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
                     errors.append(f"{path}: unknown field {field}")
         for field, field_schema in properties.items():
             if field in value:
-                errors.extend(_schema_errors(value[field], field_schema, f"{path}.{field}"))
+                errors.extend(
+                    _schema_errors(value[field], field_schema, f"{path}.{field}")
+                )
 
     if isinstance(value, list) and "items" in schema:
         for index, item in enumerate(value):
@@ -99,7 +115,9 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
 
 def _schema_violations(payload: Any) -> list[dict[str, str]]:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    return [_v("G-SCHEMA-PARITY", message) for message in _schema_errors(payload, schema)]
+    return [
+        _v("G-SCHEMA-PARITY", message) for message in _schema_errors(payload, schema)
+    ]
 
 
 def validate_review_independence(payload: Any) -> dict[str, Any]:

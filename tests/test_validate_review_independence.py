@@ -58,15 +58,25 @@ def test_invalid_self_review_allow() -> None:
         (lambda receipt: receipt.pop("author_lane"), "missing required field"),
         (lambda receipt: receipt.update({"pr_number": "11"}), "wrong integer type"),
         (lambda receipt: receipt["author_lane"].pop("actor"), "missing nested key"),
-        (lambda receipt: receipt["author_lane"].update({"extra": "no"}), "unknown nested key"),
-        (lambda receipt: receipt.update({"evaluated_at": "not-a-date"}), "invalid date-time"),
-        (lambda receipt: receipt.update({"receipt_id": ""}), "empty constrained string"),
-        (lambda receipt: receipt.update({"evidence_pointers": [1]}), "invalid array item type"),
+        (
+            lambda receipt: receipt["author_lane"].update({"extra": "no"}),
+            "unknown nested key",
+        ),
+        (
+            lambda receipt: receipt.update({"evaluated_at": "not-a-date"}),
+            "invalid date-time",
+        ),
+        (
+            lambda receipt: receipt.update({"receipt_id": ""}),
+            "empty constrained string",
+        ),
+        (
+            lambda receipt: receipt.update({"evidence_pointers": [1]}),
+            "invalid array item type",
+        ),
     ],
 )
-def test_schema_contract_is_enforced(
-    mutate: Any, description: str
-) -> None:
+def test_schema_contract_is_enforced(mutate: Any, description: str) -> None:
     """Every receipt accepted by the executable gate must satisfy its schema."""
     receipt = json.loads(
         (FIXTURES / "valid_declared_independent.json").read_text(encoding="utf-8")
