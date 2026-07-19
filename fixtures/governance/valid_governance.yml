@@ -1,0 +1,48 @@
+repo:
+  name: hummbl-example
+  org: hummbl-dev
+  description: "Example HUMMBL package with valid governance metadata"
+  visibility: private
+  class: code/library
+  steward: HUMMBL Research Institute
+  approving_human: Reuben Bowlby
+  standard_version: v0.1
+  model_provider_neutral: true
+
+governance:
+  constitution: CONSTITUTION.md
+  doctrine: DOCTRINE.md
+  agents: AGENTS.md
+  krineia: KRINEIA.md
+  receipts: _receipts/
+
+safety_controls:
+  kill_switch: true
+  circuit_breaker: true
+  human_approval_required: true
+  destructive_op_guard: true
+
+cost_limits:
+  monthly_budget_usd: 500
+  per_call_limit_usd: 5
+  budget_halt_enabled: true
+
+compliance_posture:
+  frameworks:
+    - NIST-AI-RMF
+    - GDPR
+  attestation_status: self-assessed
+
+identity_and_audit:
+  agent_attribution: true
+  audit_log_retention_days: 90
+  receipt_preservation: true
+
+provenance:
+  source_of_truth: git
+  license: MIT
+  sbom_available: false
+
+do_not_infer:
+  - "Do not infer SOC2 compliance without third-party attestation"
+  - "Do not infer HIPAA compliance without BAA"

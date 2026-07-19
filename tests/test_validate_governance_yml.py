@@ -1,0 +1,78 @@
+"""Tests for the governance.yml validator.
+
+Runs each shipped fixture through the validator and asserts the expected
+valid/invalid outcome and gate coverage, then exercises the visibility/class
+enum checks and the comment-stripping fix for scalar values containing ``#``.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import validate_governance_yml as v
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "governance"
+
+
+def _validate_fixture(name: str) -> dict[str, Any]:
+    text = (FIXTURES / name).read_text(encoding="utf-8")
+    return v.validate_governance_yml(v._minimal_yaml_parse(text))
+
+
+def test_valid_fixture_passes() -> None:
+    result = _validate_fixture("valid_governance.yml")
+    assert result["valid"] is True
+    assert result["error_count"] == 0
+
+
+def test_invalid_missing_required_fields() -> None:
+    result = _validate_fixture("invalid_missing_required_fields.yml")
+    assert result["valid"] is False
+    assert result["error_count"] == 5
+    assert result["warning_count"] == 3
+
+
+def test_adversarial_unsupported_framework() -> None:
+    result = _validate_fixture("adversarial_unsupported_compliance.yml")
+    assert result["valid"] is False
+    assert result["error_count"] == 1
+    gates = {viol["gate"] for viol in result["violations"]}
+    assert "G-COMPLIANCE-CLAIMS-SUPPORTED" in gates
+
+
+def _base_repo() -> dict[str, Any]:
+    return {
+        "repo": {
+            "name": "x",
+            "org": "hummbl-dev",
+            "description": "d",
+            "visibility": "public",
+            "class": "code/library",
+            "steward": "s",
+            "approving_human": "Reuben Bowlby",
+        },
+        "governance": {"constitution": "CONSTITUTION.md", "agents": "AGENTS.md"},
+    }
+
+
+def test_invalid_visibility_enum_rejected() -> None:
+    payload = _base_repo()
+    payload["repo"]["visibility"] = "banana"
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    assert any("repo.visibility" in viol["message"] for viol in result["violations"])
+
+
+def test_invalid_class_enum_rejected() -> None:
+    payload = _base_repo()
+    payload["repo"]["class"] = "not-a-class"
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    assert any("repo.class" in viol["message"] for viol in result["violations"])
+
+
+def test_comment_stripping_preserves_hash_in_quoted_value() -> None:
+    text = 'repo:\n  description: "tracks issue #2"  # trailing comment\n'
+    parsed = v._minimal_yaml_parse(text)
+    assert parsed["repo"]["description"] == "tracks issue #2"
