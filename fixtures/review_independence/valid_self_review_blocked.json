@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "ri-002",
+  "pr_number": 43,
+  "repo": "hummbl-dev/hummbl-quality",
+  "agentic_state": "declared",
+  "declared_agent": "devin",
+  "author_lane": { "actor": "devin", "lane_type": "agent" },
+  "reviewer_lane": { "actor": "devin", "lane_type": "agent" },
+  "independent": false,
+  "independence_check": { "same_account": true, "same_lane_type": true, "self_review_detected": true },
+  "ci_state": { "status": "passed", "ci_url": null },
+  "human_approval_boundary": { "required": true, "provided": false, "approver": null },
+  "merge_decision": "block",
+  "evidence_pointers": [],
+  "do_not_infer": ["Do not infer agent attribution from branch naming alone"],
+  "uncertainty": "Self-review detected: same agent account authored and reviewed. Merge blocked until independent review is provided.",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "receipt_ref": null
+}

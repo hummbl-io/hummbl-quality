@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hummbl.dev/schemas/pr_review_independence_receipt.schema.json",
+  "title": "PRReviewIndependenceReceipt",
+  "description": "Receipt for PR review independence gate decisions, recording author/reviewer lanes, CI state, and merge decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "pr_number",
+    "repo",
+    "agentic_state",
+    "author_lane",
+    "reviewer_lane",
+    "independent",
+    "ci_state",
+    "human_approval_boundary",
+    "merge_decision",
+    "evaluated_at",
+    "uncertainty"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "pr_number": { "type": "integer", "minimum": 1 },
+    "repo": { "type": "string", "minLength": 1 },
+    "agentic_state": {
+      "type": "string",
+      "enum": ["declared", "inferred", "unknown", "not_agentic"]
+    },
+    "declared_agent": { "type": ["string", "null"] },
+    "author_lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "lane_type"],
+      "properties": {
+        "actor": { "type": "string", "minLength": 1 },
+        "lane_type": { "type": "string", "enum": ["human", "agent", "bot", "unknown"] }
+      }
+    },
+    "reviewer_lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "lane_type"],
+      "properties": {
+        "actor": { "type": "string", "minLength": 1 },
+        "lane_type": { "type": "string", "enum": ["human", "agent", "bot", "unknown"] }
+      }
+    },
+    "independent": { "type": "boolean" },
+    "independence_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["same_account", "same_lane_type"],
+      "properties": {
+        "same_account": { "type": "boolean" },
+        "same_lane_type": { "type": "boolean" },
+        "self_review_detected": { "type": "boolean" }
+      }
+    },
+    "ci_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["passed", "failed", "pending", "skipped", "none"] },
+        "ci_url": { "type": ["string", "null"] }
+      }
+    },
+    "human_approval_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "provided"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "provided": { "type": "boolean" },
+        "approver": { "type": ["string", "null"] }
+      }
+    },
+    "merge_decision": {
+      "type": "string",
+      "enum": ["allow", "block", "warn", "hold", "escalate"]
+    },
+    "evidence_pointers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "do_not_infer": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "uncertainty": { "type": "string", "minLength": 1 },
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "receipt_ref": { "type": ["string", "null"] }
+  }
+}

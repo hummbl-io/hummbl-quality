@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "ri-001",
+  "pr_number": 42,
+  "repo": "hummbl-dev/hummbl-quality",
+  "agentic_state": "declared",
+  "declared_agent": "devin",
+  "author_lane": { "actor": "devin", "lane_type": "agent" },
+  "reviewer_lane": { "actor": "codex", "lane_type": "agent" },
+  "independent": true,
+  "independence_check": { "same_account": false, "same_lane_type": true, "self_review_detected": false },
+  "ci_state": { "status": "passed", "ci_url": "https://github.com/hummbl-dev/hummbl-quality/actions/runs/123" },
+  "human_approval_boundary": { "required": true, "provided": true, "approver": "hummbl-dev" },
+  "merge_decision": "allow",
+  "evidence_pointers": ["ci_run_123", "review_comment_456"],
+  "do_not_infer": ["Do not infer agent attribution from branch naming alone"],
+  "uncertainty": "Both lanes are agent-type but different accounts. Independence is based on different accounts, not different model providers.",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "receipt_ref": null
+}

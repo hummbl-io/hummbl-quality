@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1",
+  "receipt_id": "ri-003",
+  "pr_number": 44,
+  "repo": "hummbl-dev/hummbl-quality",
+  "agentic_state": "not_agentic",
+  "declared_agent": null,
+  "author_lane": { "actor": "hummbl-dev", "lane_type": "human" },
+  "reviewer_lane": { "actor": "hummbl-dev", "lane_type": "human" },
+  "independent": false,
+  "independence_check": { "same_account": true, "same_lane_type": true, "self_review_detected": false },
+  "ci_state": { "status": "passed", "ci_url": null },
+  "human_approval_boundary": { "required": false, "provided": false, "approver": null },
+  "merge_decision": "allow",
+  "evidence_pointers": [],
+  "do_not_infer": ["Do not infer agent attribution from branch naming alone"],
+  "uncertainty": "Human-authored PR with self-review. Not agentic, so independence gate does not apply. Self-review is allowed for human authors.",
+  "evaluated_at": "2026-07-01T00:00:00Z",
+  "receipt_ref": null
+}
