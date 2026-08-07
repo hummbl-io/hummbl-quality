@@ -78,9 +78,9 @@ def test_comment_stripping_preserves_hash_in_quoted_value() -> None:
     assert parsed["repo"]["description"] == "tracks issue #2"
 
 
-# --- Schema/implementation parity (closes the gap flagged in PR #1395/#1392
-# review: unknown properties and wrong types passed the hand-written checks
-# even though the published governance.schema.json rejects them). ---
+# --- Schema/implementation parity (closes the gap flagged in this repo's
+# #7 review: unknown properties and wrong types passed the hand-written
+# checks even though the published governance.schema.json rejects them). ---
 
 
 def test_unknown_top_level_property_rejected() -> None:
