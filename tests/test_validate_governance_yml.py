@@ -76,3 +76,52 @@ def test_comment_stripping_preserves_hash_in_quoted_value() -> None:
     text = 'repo:\n  description: "tracks issue #2"  # trailing comment\n'
     parsed = v._minimal_yaml_parse(text)
     assert parsed["repo"]["description"] == "tracks issue #2"
+
+
+# --- Schema/implementation parity (closes the gap flagged in PR #1395/#1392
+# review: unknown properties and wrong types passed the hand-written checks
+# even though the published governance.schema.json rejects them). ---
+
+
+def test_unknown_top_level_property_rejected() -> None:
+    payload = _base_repo()
+    payload["not_a_real_field"] = "should be rejected"
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    gates = {viol["gate"] for viol in result["violations"]}
+    assert "G-SCHEMA-VALID" in gates
+    assert any(
+        "not_a_real_field" in viol["message"] and "unknown property" in viol["message"]
+        for viol in result["violations"]
+    )
+
+
+def test_unknown_nested_repo_property_rejected() -> None:
+    payload = _base_repo()
+    payload["repo"]["extra_field"] = "should be rejected"
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    assert any(
+        "repo.extra_field" in viol["message"] and "unknown property" in viol["message"]
+        for viol in result["violations"]
+    )
+
+
+def test_non_string_repo_name_rejected_by_type() -> None:
+    payload = _base_repo()
+    payload["repo"]["name"] = 12345
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    assert any(
+        "repo.name" in viol["message"] and "expected type string" in viol["message"]
+        for viol in result["violations"]
+    )
+
+
+def test_docs_property_permits_arbitrary_additional_keys() -> None:
+    # governance.schema.json declares `docs: {additionalProperties: true}` —
+    # the parity checker must not reject arbitrary keys under it.
+    payload = _base_repo()
+    payload["docs"] = {"anything_goes_here": True, "another_key": "value"}
+    result = v.validate_governance_yml(payload)
+    assert not any("docs." in viol["message"] for viol in result["violations"])

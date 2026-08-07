@@ -14,6 +14,14 @@ import json
 from pathlib import Path
 from typing import Any
 
+from _schema_shape import check_schema_shape
+
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "schemas"
+    / "agent_attribution_evidence.schema.json"
+)
+
 REQUIRED_TOP_FIELDS = (
     "schema_version",
     "receipt_id",
@@ -45,6 +53,14 @@ def _violation(gate: str, message: str, severity: str = "error") -> dict[str, st
 
 def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
+
+    # G-SCHEMA-VALID: schema/implementation parity (unknown top-level or
+    # nested signal properties, wrong types, malformed evaluated_at) —
+    # additive to the hand-written checks below, which continue to own
+    # required-field and enum-membership violations.
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for message in check_schema_shape(payload, schema):
+        violations.append(_violation("G-SCHEMA-VALID", message))
 
     for field in REQUIRED_TOP_FIELDS:
         if field not in payload:
