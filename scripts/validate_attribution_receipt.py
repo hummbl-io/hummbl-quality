@@ -105,14 +105,15 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION
     do_not_infer = payload.get("do_not_infer", [])
-    if confidence in {"strong", "moderate", "weak"}:
-        if not isinstance(do_not_infer, list) or len(do_not_infer) == 0:
-            violations.append(
-                _violation(
-                    "G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION",
-                    f"confidence '{confidence}' (inferred) requires at least one do_not_infer boundary",
-                )
+    if confidence in {"strong", "moderate", "weak"} and (
+        not isinstance(do_not_infer, list) or len(do_not_infer) == 0
+    ):
+        violations.append(
+            _violation(
+                "G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION",
+                f"confidence '{confidence}' (inferred) requires at least one do_not_infer boundary",
             )
+        )
 
     # G-DECLARED-ATTRIBUTION-CONSISTENCY
     declared_agent = signals.get("declared_agent")
@@ -126,15 +127,18 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-REVIEW-LANE-INDEPENDENCE
     review_lane = payload.get("review_lane")
-    if isinstance(review_lane, dict):
-        if review_lane.get("author_lane") and review_lane.get("reviewer_lane"):
-            if review_lane.get("author_lane") == review_lane.get("reviewer_lane"):
-                violations.append(
-                    _violation(
-                        "G-REVIEW-LANE-INDEPENDENCE",
-                        "author_lane and reviewer_lane are the same — not independent",
-                    )
-                )
+    if (
+        isinstance(review_lane, dict)
+        and review_lane.get("author_lane")
+        and review_lane.get("reviewer_lane")
+        and review_lane.get("author_lane") == review_lane.get("reviewer_lane")
+    ):
+        violations.append(
+            _violation(
+                "G-REVIEW-LANE-INDEPENDENCE",
+                "author_lane and reviewer_lane are the same — not independent",
+            )
+        )
 
     errors = [v for v in violations if v["severity"] == "error"]
     warnings = [v for v in violations if v["severity"] == "warning"]

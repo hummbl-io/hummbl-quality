@@ -93,7 +93,8 @@ def test_unknown_signal_property_rejected() -> None:
     result = v.validate_attribution(payload)
     assert result["valid"] is False
     assert any(
-        "signals.extra_signal" in viol["message"] and "unknown property" in viol["message"]
+        "signals.extra_signal" in viol["message"]
+        and "unknown property" in viol["message"]
         for viol in result["violations"]
     )
 

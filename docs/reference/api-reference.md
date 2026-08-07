@@ -74,7 +74,10 @@ calculate_documentation_score(
 
 ```python
 doc_score = scorer.calculate_documentation_score(
-    doc_coverage=72.5, has_examples=True, has_api_docs=True, has_readme=True,
+    doc_coverage=72.5,
+    has_examples=True,
+    has_api_docs=True,
+    has_readme=True,
 )
 ```
 
@@ -96,8 +99,10 @@ calculate_analysis_score(
 
 ```python
 analysis_score = scorer.calculate_analysis_score(
-    research_sources=4, alternatives_considered=3,
-    has_tradeoff_analysis=True, has_risk_assessment=True,
+    research_sources=4,
+    alternatives_considered=3,
+    has_tradeoff_analysis=True,
+    has_risk_assessment=True,
     recommendation_count=5,
 )
 ```

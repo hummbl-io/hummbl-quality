@@ -16,13 +16,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from _schema_shape import check_schema_shape
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "governance.schema.json"
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent / "schemas" / "governance.schema.json"
+)
 
 REQUIRED_REPO_FIELDS = (
     "name",
@@ -130,7 +132,7 @@ def _minimal_yaml_parse(text: str) -> dict[str, Any]:
             return {}, start
 
         # Check if this is a list block
-        first_indent, first_line = lines[start]
+        _first_indent, first_line = lines[start]
         if first_line.startswith("- "):
             items: list[Any] = []
             i = start
@@ -343,7 +345,7 @@ def emit_receipt(result: dict[str, Any], file_path: str) -> dict[str, Any]:
     return {
         "receipt_type": "governance_yml_validation",
         "file_path": file_path,
-        "validated_at": datetime.now(timezone.utc).isoformat(),
+        "validated_at": datetime.now(UTC).isoformat(),
         "valid": result["valid"],
         "error_count": result["error_count"],
         "warning_count": result["warning_count"],

@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
 import validate_review_independence as v
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "review_independence"

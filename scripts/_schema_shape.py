@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Minimal, stdlib-only JSON Schema (draft 2020-12 subset) shape checker.
 
 Enforces exactly two classes of constraint that hand-rolled field-by-field
@@ -41,7 +40,7 @@ def _matches_type(value: Any, json_type: str) -> bool:
 def _check_format(value: str, fmt: str, path: str) -> str | None:
     if fmt == "date-time":
         try:
-            datetime.fromisoformat(value.replace("Z", "+00:00"))
+            datetime.fromisoformat(value)
         except ValueError:
             return f"{path}: '{value}' is not a valid date-time"
     return None
@@ -50,24 +49,23 @@ def _check_format(value: str, fmt: str, path: str) -> str | None:
 def _check_value(value: Any, schema: dict[str, Any], path: str) -> list[str]:
     messages: list[str] = []
     schema_type = schema.get("type")
-    allowed_types = schema_type if isinstance(schema_type, list) else (
-        [schema_type] if schema_type else []
+    allowed_types = (
+        schema_type
+        if isinstance(schema_type, list)
+        else ([schema_type] if schema_type else [])
     )
 
-    if allowed_types:
-        if not any(_matches_type(value, t) for t in allowed_types):
-            messages.append(
-                f"{path}: expected type {'/'.join(allowed_types)}, got "
-                f"{type(value).__name__}"
-            )
-            return messages  # further checks assume a correctly-typed value
+    if allowed_types and not any(_matches_type(value, t) for t in allowed_types):
+        messages.append(
+            f"{path}: expected type {'/'.join(allowed_types)}, got "
+            f"{type(value).__name__}"
+        )
+        return messages  # further checks assume a correctly-typed value
 
     if isinstance(value, str):
         min_length = schema.get("minLength")
         if min_length is not None and len(value) < min_length:
-            messages.append(
-                f"{path}: length {len(value)} below minLength {min_length}"
-            )
+            messages.append(f"{path}: length {len(value)} below minLength {min_length}")
         fmt = schema.get("format")
         if fmt:
             fmt_msg = _check_format(value, fmt, path)
