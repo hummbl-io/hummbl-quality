@@ -1,0 +1,31 @@
+name: governance-validation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  validate-governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - name: Validate this repo's governance manifest (strict)
+        run: python scripts/validate_governance_yml.py --strict hummbl.repo.yaml
+      - name: Validate the canonical valid fixture (strict)
+        run: >-
+          python scripts/validate_governance_yml.py --strict
+          fixtures/governance/valid_governance.yml
