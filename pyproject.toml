@@ -16,3 +16,6 @@ test = ["pytest>=7"]
 # Validators live in scripts/ and are exercised via tests/conftest.py path
 # injection rather than being installed as an importable package.
 py-modules = []
+
+[tool.ruff.lint]
+ignore = ["SIM102"]
