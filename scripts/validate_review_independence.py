@@ -82,9 +82,9 @@ def _schema_errors(value: Any, schema: dict[str, Any], path: str = "$") -> list[
         "minimum" in schema
         and isinstance(value, (int, float))
         and not isinstance(value, bool)
+        and value < schema["minimum"]
     ):
-        if value < schema["minimum"]:
-            errors.append(f"{path}: number is below minimum {schema['minimum']}")
+        errors.append(f"{path}: number is below minimum {schema['minimum']}")
     if (
         schema.get("format") == "date-time"
         and isinstance(value, str)
@@ -208,14 +208,17 @@ def validate_review_independence(payload: Any) -> dict[str, Any]:
         )
 
     # G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW
-    if agentic_state in {"declared", "inferred"} and not self_review:
-        if payload.get("independent") is False:
-            violations.append(
-                _v(
-                    "G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW",
-                    f"agentic_state '{agentic_state}' requires independent review but independent=false",
-                )
+    if (
+        agentic_state in {"declared", "inferred"}
+        and not self_review
+        and payload.get("independent") is False
+    ):
+        violations.append(
+            _v(
+                "G-AGENTIC-PR-REQUIRES-INDEPENDENT-REVIEW",
+                f"agentic_state '{agentic_state}' requires independent review but independent=false",
             )
+        )
 
     # G-SELF-REVIEW-BLOCKS-MERGE (only for agentic PRs)
     if (
@@ -250,14 +253,18 @@ def validate_review_independence(payload: Any) -> dict[str, Any]:
 
     # G-HUMAN-APPROVAL-CONSISTENCY
     hab = payload.get("human_approval_boundary", {})
-    if isinstance(hab, dict):
-        if hab.get("required") and not hab.get("provided") and decision == "allow":
-            violations.append(
-                _v(
-                    "G-HUMAN-APPROVAL-CONSISTENCY",
-                    "human approval required but not provided, yet merge_decision is allow",
-                )
+    if (
+        isinstance(hab, dict)
+        and hab.get("required")
+        and not hab.get("provided")
+        and decision == "allow"
+    ):
+        violations.append(
+            _v(
+                "G-HUMAN-APPROVAL-CONSISTENCY",
+                "human approval required but not provided, yet merge_decision is allow",
             )
+        )
 
     # G-UNCERTAINTY-REQUIRED
     uncertainty = payload.get("uncertainty")
@@ -268,14 +275,15 @@ def validate_review_independence(payload: Any) -> dict[str, Any]:
 
     # G-DO-NOT-INFER-FOR-INFERRED
     do_not_infer = payload.get("do_not_infer", [])
-    if agentic_state == "inferred":
-        if not isinstance(do_not_infer, list) or len(do_not_infer) == 0:
-            violations.append(
-                _v(
-                    "G-DO-NOT-INFER-FOR-INFERRED",
-                    "agentic_state 'inferred' requires at least one do_not_infer boundary",
-                )
+    if agentic_state == "inferred" and (
+        not isinstance(do_not_infer, list) or len(do_not_infer) == 0
+    ):
+        violations.append(
+            _v(
+                "G-DO-NOT-INFER-FOR-INFERRED",
+                "agentic_state 'inferred' requires at least one do_not_infer boundary",
             )
+        )
 
     errors = [v for v in violations if v["severity"] == "error"]
     return {

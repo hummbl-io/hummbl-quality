@@ -16,7 +16,7 @@
     "commit_message_marker": "Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
     "branch_marker": "feat/devin/issue-2-governance-yml-validator",
     "generated_file_marker": null,
-    "pr_template_marker": "Generated with [Devin](https://devin.ai)",
+    "pr_template_marker": "PR template includes an agent-assistance declaration checkbox, checked",
     "tool_receipt_pointer": null
   },
   "review_lane": {

@@ -16,9 +16,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from _schema_shape import check_schema_shape
+
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent / "schemas" / "governance.schema.json"
+)
 
 REQUIRED_REPO_FIELDS = (
     "name",
@@ -126,7 +132,7 @@ def _minimal_yaml_parse(text: str) -> dict[str, Any]:
             return {}, start
 
         # Check if this is a list block
-        first_indent, first_line = lines[start]
+        _first_indent, first_line = lines[start]
         if first_line.startswith("- "):
             items: list[Any] = []
             i = start
@@ -203,6 +209,13 @@ def _violation(gate: str, message: str, severity: str = "error") -> dict[str, st
 
 def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
+
+    # G-SCHEMA-VALID: schema/implementation parity (unknown properties, wrong
+    # types, malformed values) — additive to the hand-written checks below,
+    # which continue to own required-field and enum-membership violations.
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for message in check_schema_shape(payload, schema):
+        violations.append(_violation("G-SCHEMA-VALID", message))
 
     # G-SCHEMA-VALID: top-level structure
     if "repo" not in payload:
@@ -332,7 +345,7 @@ def emit_receipt(result: dict[str, Any], file_path: str) -> dict[str, Any]:
     return {
         "receipt_type": "governance_yml_validation",
         "file_path": file_path,
-        "validated_at": datetime.now(timezone.utc).isoformat(),
+        "validated_at": datetime.now(UTC).isoformat(),
         "valid": result["valid"],
         "error_count": result["error_count"],
         "warning_count": result["warning_count"],

@@ -261,9 +261,7 @@ from hummbl_quality import QualityMonitor
 from hummbl_quality.monitor import AlertThreshold
 
 monitor = QualityMonitor(storage_path=".quality/history.json")
-monitor.add_custom_threshold(
-    AlertThreshold("test_coverage_percent", 80, 60, "lt")
-)
+monitor.add_custom_threshold(AlertThreshold("test_coverage_percent", 80, 60, "lt"))
 # Now coverage between 60 and 80 triggers HIGH; below 60 triggers CRITICAL.
 ```
 

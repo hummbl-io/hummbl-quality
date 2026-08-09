@@ -14,6 +14,14 @@ import json
 from pathlib import Path
 from typing import Any
 
+from _schema_shape import check_schema_shape
+
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "schemas"
+    / "agent_attribution_evidence.schema.json"
+)
+
 REQUIRED_TOP_FIELDS = (
     "schema_version",
     "receipt_id",
@@ -45,6 +53,14 @@ def _violation(gate: str, message: str, severity: str = "error") -> dict[str, st
 
 def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
     violations: list[dict[str, str]] = []
+
+    # G-SCHEMA-VALID: schema/implementation parity (unknown top-level or
+    # nested signal properties, wrong types, malformed evaluated_at) —
+    # additive to the hand-written checks below, which continue to own
+    # required-field and enum-membership violations.
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for message in check_schema_shape(payload, schema):
+        violations.append(_violation("G-SCHEMA-VALID", message))
 
     for field in REQUIRED_TOP_FIELDS:
         if field not in payload:
@@ -89,14 +105,15 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION
     do_not_infer = payload.get("do_not_infer", [])
-    if confidence in {"strong", "moderate", "weak"}:
-        if not isinstance(do_not_infer, list) or len(do_not_infer) == 0:
-            violations.append(
-                _violation(
-                    "G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION",
-                    f"confidence '{confidence}' (inferred) requires at least one do_not_infer boundary",
-                )
+    if confidence in {"strong", "moderate", "weak"} and (
+        not isinstance(do_not_infer, list) or len(do_not_infer) == 0
+    ):
+        violations.append(
+            _violation(
+                "G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION",
+                f"confidence '{confidence}' (inferred) requires at least one do_not_infer boundary",
             )
+        )
 
     # G-DECLARED-ATTRIBUTION-CONSISTENCY
     declared_agent = signals.get("declared_agent")
@@ -110,15 +127,18 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-REVIEW-LANE-INDEPENDENCE
     review_lane = payload.get("review_lane")
-    if isinstance(review_lane, dict):
-        if review_lane.get("author_lane") and review_lane.get("reviewer_lane"):
-            if review_lane.get("author_lane") == review_lane.get("reviewer_lane"):
-                violations.append(
-                    _violation(
-                        "G-REVIEW-LANE-INDEPENDENCE",
-                        "author_lane and reviewer_lane are the same — not independent",
-                    )
-                )
+    if (
+        isinstance(review_lane, dict)
+        and review_lane.get("author_lane")
+        and review_lane.get("reviewer_lane")
+        and review_lane.get("author_lane") == review_lane.get("reviewer_lane")
+    ):
+        violations.append(
+            _violation(
+                "G-REVIEW-LANE-INDEPENDENCE",
+                "author_lane and reviewer_lane are the same — not independent",
+            )
+        )
 
     errors = [v for v in violations if v["severity"] == "error"]
     warnings = [v for v in violations if v["severity"] == "warning"]

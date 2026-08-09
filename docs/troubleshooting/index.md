@@ -15,7 +15,7 @@ from hummbl_quality import CodeQualityAnalyzer, QualityScorer
 
 analyzer = CodeQualityAnalyzer()
 metrics = analyzer.analyze_directory("src")
-metrics.test_coverage_percent = 82.0       # from coverage.py / pytest-cov
+metrics.test_coverage_percent = 82.0  # from coverage.py / pytest-cov
 metrics.documentation_coverage_percent = metrics.docstring_coverage_percent
 scorer = QualityScorer()
 print(scorer.calculate_code_score(metrics).score)
@@ -97,7 +97,13 @@ For `check`, the `AutomatedQualityChecker` already skips dot-directories, `test`
 
 ```python
 metrics.security_issues_count = bandit_count
-metrics.security_issues_by_severity = {"critical": 1, "high": 2, "medium": 0, "low": 0, "info": 0}
+metrics.security_issues_by_severity = {
+    "critical": 1,
+    "high": 2,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+}
 metrics.code_duplication_percent = pylint_duplication_percent
 metrics.unused_imports = ruff_unused_count
 ```

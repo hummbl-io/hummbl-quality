@@ -123,7 +123,9 @@ TESTING:
 The overall score is the weighted average of dimension scores (`scoring.py`, line 751):
 
 ```python
-overall = sum(s.weighted_score for s in dimension_scores) / sum(s.weight for s in dimension_scores)
+overall = sum(s.weighted_score for s in dimension_scores) / sum(
+    s.weight for s in dimension_scores
+)
 ```
 
 Letter grades are derived in `OutputQualityMetrics.grade` (`models.py`, line 402): A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F otherwise.
