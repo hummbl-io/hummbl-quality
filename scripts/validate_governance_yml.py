@@ -23,9 +23,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from _schema_shape import check_schema_shape
-
 import schema_validate
+from _schema_shape import check_schema_shape
 
 REQUIRED_REPO_FIELDS = (
     "name",

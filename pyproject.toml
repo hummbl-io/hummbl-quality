@@ -18,4 +18,4 @@ test = ["pytest>=7"]
 py-modules = []
 
 [tool.ruff.lint]
-ignore = ["SIM102"]
+ignore = ["SIM102", "EXE001"]
