@@ -29,16 +29,36 @@ def test_valid_fixture_passes() -> None:
 def test_invalid_missing_required_fields() -> None:
     result = _validate_fixture("invalid_missing_required_fields.yml")
     assert result["valid"] is False
-    assert result["error_count"] == 5
+    # Both the domain gates and direct schema conformance flag the missing
+    # fields, so exact counts are intentionally not asserted (they follow the
+    # schema now). At least the five domain errors remain, and both layers fire.
+    assert result["error_count"] >= 5
     assert result["warning_count"] == 3
+    gates = {viol["gate"] for viol in result["violations"]}
+    assert "G-SCHEMA-VALID" in gates
+    assert "G-SCHEMA-CONFORMANCE" in gates
 
 
 def test_adversarial_unsupported_framework() -> None:
     result = _validate_fixture("adversarial_unsupported_compliance.yml")
     assert result["valid"] is False
-    assert result["error_count"] == 1
+    assert result["error_count"] >= 1
     gates = {viol["gate"] for viol in result["violations"]}
     assert "G-COMPLIANCE-CLAIMS-SUPPORTED" in gates
+
+
+def test_unknown_key_rejected_by_schema() -> None:
+    # additionalProperties:false in the schema must reject unknown/typo'd keys.
+    # The hand-rolled gates never checked this; schema conformance does.
+    payload = _base_repo()
+    payload["repo"]["rogue_backdoor_key"] = "schema forbids this"
+    result = v.validate_governance_yml(payload)
+    assert result["valid"] is False
+    assert any(
+        viol["gate"] == "G-SCHEMA-CONFORMANCE"
+        and "Additional properties" in viol["message"]
+        for viol in result["violations"]
+    )
 
 
 def _base_repo() -> dict[str, Any]:

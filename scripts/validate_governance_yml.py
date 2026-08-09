@@ -4,9 +4,12 @@
 Checks structure, required fields, unsupported compliance claims, and emits
 a machine-readable validation receipt suitable for CI preservation.
 
-Uses a minimal stdlib-only YAML parser for the subset of YAML used in
-governance.yml files (key: value, nested objects, lists, comments).
-No third-party dependencies required.
+Uses a minimal YAML parser for the subset of YAML used in governance.yml
+files (key: value, nested objects, lists, comments), then enforces
+``schemas/governance.schema.json`` directly via ``schema_validate`` so the
+schema is the single source of truth (this is what catches unknown keys under
+``additionalProperties: false`` and prevents the hand-rolled gates below from
+drifting out of parity with the schema).
 
 Default mode is warning-only. Use --strict to fail on violations.
 """
@@ -20,11 +23,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import schema_validate
 from _schema_shape import check_schema_shape
-
-SCHEMA_PATH = (
-    Path(__file__).resolve().parent.parent / "schemas" / "governance.schema.json"
-)
 
 REQUIRED_REPO_FIELDS = (
     "name",
@@ -36,6 +36,10 @@ REQUIRED_REPO_FIELDS = (
     "approving_human",
 )
 REQUIRED_GOVERNANCE_FIELDS = ("constitution", "agents")
+
+SCHEMA_PATH = (
+    Path(__file__).resolve().parent.parent / "schemas" / "governance.schema.json"
+)
 
 VALID_FRAMEWORKS = {
     "NIST-AI-RMF",
@@ -326,6 +330,23 @@ def validate_governance_yml(payload: dict[str, Any]) -> dict[str, Any]:
         violations.append(
             _violation("G-COST-LIMITS-DECLARED", "cost_limits is empty", "warning")
         )
+
+    # G-SCHEMA-CONFORMANCE: enforce the declared JSON Schema as the source of
+    # truth. The gates above add domain-specific messages and severities; this
+    # catches everything the schema constrains -- notably unknown keys under
+    # ``additionalProperties: false`` -- without hand-maintained parity.
+    try:
+        schema = schema_validate.load_schema(SCHEMA_PATH)
+    except OSError as exc:
+        violations.append(
+            _violation(
+                "G-SCHEMA-CONFORMANCE",
+                f"could not load {SCHEMA_PATH.name}: {exc}",
+            )
+        )
+    else:
+        for message in schema_validate.conformance_errors(payload, schema):
+            violations.append(_violation("G-SCHEMA-CONFORMANCE", message))
 
     errors = [v for v in violations if v["severity"] == "error"]
     warnings = [v for v in violations if v["severity"] == "warning"]
