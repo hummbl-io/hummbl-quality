@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, hummbl-ci]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -38,7 +38,7 @@ jobs:
         if: steps.pyfiles.outputs.has_py == 'true'
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, hummbl-ci]
     timeout-minutes: 30
     strategy:
       fail-fast: false
