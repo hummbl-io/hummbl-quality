@@ -67,11 +67,11 @@ overall = scorer.calculate_overall_score([code_score, doc_score])  # omit test_s
 
 ## Import Errors on `python -m hummbl_quality.cli`
 
-**Symptom:** `ImportError: No module named 'quality'` or `No module named 'founder_mode'`.
+**Symptom:** `ImportError: No module named 'quality'` or `No module named 'hummbl_governance'`.
 
-**Cause:** Every module uses a dual-import pattern (`__init__.py`, lines 7–43; `scoring.py`, lines 13–30; etc.) that first tries `from founder_mode.quality.* import ...` and falls back to `from quality.* import ...` on `ImportError`. The fallback expects the package to be importable as `quality`, which only works if the `hummbl_quality` directory is on `sys.path` under the name `quality`. The CLI mitigates this by inserting the parent directory into `sys.path` (`cli.py`, line 16), but this does not rename the package.
+**Cause:** Every module uses a dual-import pattern (`__init__.py`, lines 7–43; `scoring.py`, lines 13–30; etc.) that first tries `from hummbl_governance.quality.* import ...` and falls back to `from quality.* import ...` on `ImportError`. The fallback expects the package to be importable as `quality`, which only works if the `hummbl_quality` directory is on `sys.path` under the name `quality`. The CLI mitigates this by inserting the parent directory into `sys.path` (`cli.py`, line 16), but this does not rename the package.
 
-**Fix:** Install the package with `pip install -e .` so that `hummbl_quality` is importable as a top-level package, then run `hummbl-quality <command>` (the console script) or `python -m hummbl_quality.cli <command>`. If you see `founder_mode` errors specifically, they are harmless — the `try/except ImportError` block falls through to the working import.
+**Fix:** Install the package with `pip install -e .` so that `hummbl_quality` is importable as a top-level package, then run `hummbl-quality <command>` (the console script) or `python -m hummbl_quality.cli <command>`. If you see `hummbl_governance` errors specifically, they are harmless — the `try/except ImportError` block falls through to the working import.
 
 ## Large Codebase Performance
 

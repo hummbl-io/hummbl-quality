@@ -8,7 +8,7 @@ The package lives in `hummbl_quality/` and contains eight modules:
 
 | Module | Lines | Responsibility |
 |--------|-------|----------------|
-| `__init__.py` | 65 | Public API exports (`__all__`) and dual-path imports for `founder_mode.quality.*` or `quality.*`. |
+| `__init__.py` | 65 | Public API exports (`__all__`) and dual-path imports for `hummbl_governance.quality.*` or `quality.*`. |
 | `models.py` | 644 | Typed dataclasses for all metrics, scores, issues, reports, and benchmark comparisons; enums for dimensions, severity, and work-product types. |
 | `scoring.py` | 760 | Abstract `QualityRubric` base, three concrete rubrics, and the `QualityScorer` facade that produces weighted `QualityScore` objects. |
 | `analyzer.py` | 415 | `CodeQualityAnalyzer` and `ComplexityVisitor` — AST-based static analysis that populates `CodeQualityMetrics`. |
