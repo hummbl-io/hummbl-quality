@@ -9,3 +9,15 @@ __pycache__/
 dist/
 build/
 .ruff_cache/
+# Secrets — never commit credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+credentials.json
+*.keystore
+*.jks
