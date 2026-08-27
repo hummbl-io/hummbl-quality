@@ -2,7 +2,7 @@
 
 **Status:** v0.1
 **Approving human:** Reuben Bowlby
-**Steward:** HUMMBL Research Institute
+**Steward:** HUMMBL, LLC
 
 ## 1. Purpose
 
