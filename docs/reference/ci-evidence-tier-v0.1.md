@@ -1,7 +1,7 @@
 # CI Evidence Tier Vocabulary (v0.1)
 
 **Status:** v0.1
-**Steward:** HUMMBL Research Institute
+**Steward:** HUMMBL, LLC
 **Scope:** Canonical `ci_evidence_tier` vocabulary shared by scan, CI, and quality decisions across HUMMBL repos.
 **Related:** hummbl-quality#5, hummbl-quality#18
 

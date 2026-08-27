@@ -1,7 +1,7 @@
 # Developer Device Install Receipt v0.1
 
 **Status:** v0.1
-**Steward:** HUMMBL Research Institute
+**Steward:** HUMMBL, LLC
 **Scope:** Admission control for broad agent tooling on local execution devices
 
 ## 1. Purpose

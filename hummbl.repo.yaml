@@ -4,7 +4,7 @@ repo:
   description: "HUMMBL quality gates and validation tooling"
   visibility: private
   class: code/library
-  steward: HUMMBL Research Institute
+  steward: HUMMBL, LLC
   approving_human: Reuben Bowlby
   standard_version: v0.1
   model_provider_neutral: true
