@@ -1,0 +1,5 @@
+fix: migrate CI from self-hosted to ubuntu-latest
+
+Switch lint and test jobs from self-hosted Linux runners to
+ubuntu-latest. Reduce timeout-minutes from 30 to 10 for both jobs.
+All other settings (SHA-pinned actions, paths-ignore, matrix) unchanged.
