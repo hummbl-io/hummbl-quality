@@ -19,3 +19,13 @@ py-modules = []
 
 [tool.ruff.lint]
 ignore = ["SIM102", "EXE001"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
