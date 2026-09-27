@@ -1,0 +1,10 @@
+{
+  "title": "HUMMBL Quality Arbiter (hummbl-quality)",
+  "version": "0.1.0",
+  "description": "Enforcing PR review independence, cryptographic agent attribution evidence, and workflow injection defense.",
+  "invariants": [
+    "reviewer != author (strictly enforced)",
+    "verification proof artifact required",
+    "zero vendor attribution slop"
+  ]
+}

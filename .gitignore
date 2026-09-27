@@ -21,3 +21,8 @@ credentials
 credentials.json
 *.keystore
 *.jks
+
+# HUMMBL fleet
+_internal/
+_between/
+_external/
