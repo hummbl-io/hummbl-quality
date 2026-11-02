@@ -4,7 +4,7 @@ repo:
   description: "Example HUMMBL package with valid governance metadata"
   visibility: private
   class: code/library
-  steward: HUMMBL, LLC
+  steward: HUMMBL
   approving_human: Reuben Bowlby
   standard_version: v0.1
   model_provider_neutral: true

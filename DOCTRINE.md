@@ -1,7 +1,7 @@
 # DOCTRINE.md - hummbl-quality
 
 **Status:** v0.1
-**Steward:** HUMMBL, LLC
+**Steward:** HUMMBL
 
 ## 1. Thesis
 HUMMBL-quality is a code quality metrics and analysis framework built to measure, score, and monitor the quality of AI-generated code. The bet is that rubric-based scoring across multiple quality dimensions — with real-time trend monitoring, alerting, benchmark comparisons, and actionable improvement plans — produces better AI-generated code over time than ad-hoc review alone.

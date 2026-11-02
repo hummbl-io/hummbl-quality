@@ -1,7 +1,7 @@
 # KRINEIA.md - hummbl-quality
 
 **Status:** v0.1
-**Steward:** HUMMBL, LLC
+**Steward:** HUMMBL
 
 ## Chain participation
 

@@ -4,7 +4,7 @@ repo:
   description: "Adversarial compliance claims"
   visibility: public
   class: code/library
-  steward: HUMMBL, LLC
+  steward: HUMMBL
   approving_human: Reuben Bowlby
 
 governance:
