@@ -11,7 +11,7 @@ on:
 jobs:
   analyze:
     name: Analyze
-    # Public repository: GitHub-hosted Linux per hummbl-io/agents#2695.
+    # Public repository: GitHub-hosted Linux per hummbl-io/agents#2695. (internal repo — fleet members only)
     runs-on: ubuntu-latest
     permissions:
       actions: read
