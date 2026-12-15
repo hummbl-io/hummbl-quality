@@ -12,4 +12,4 @@ v0.1 - Initial governance artifact stack per HUMMBL Repo Standard v0.1.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
