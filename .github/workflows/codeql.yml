@@ -11,9 +11,8 @@ on:
 jobs:
   analyze:
     name: Analyze
-    # GitHub-hosted compute unavailable for private org; fleet policy
-    # is self-hosted Linux.
-    runs-on: [self-hosted, Linux]
+    # Public repository: GitHub-hosted Linux per hummbl-io/agents#2695.
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
