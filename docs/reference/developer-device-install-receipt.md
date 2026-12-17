@@ -132,8 +132,8 @@ non-admin run modes and advanced local tooling are enabled.
   "scope": {
     "approved": true,
     "readonly_required": true,
-    "allowed_paths": ["C:/Users/Owner/Projects", "C:/Users/Owner/Downloads"],
-    "restricted_paths": ["C:/Users/Owner/.credentials", "C:/Users/Owner/.ssh"]
+    "allowed_paths": ["<path-to-projects-root>", "<path-to-downloads>"],
+    "restricted_paths": ["<path-to-credentials>", "<path-to-ssh>"]
   },
   "review_outcome": "warn",
   "reviewer": "codex",
