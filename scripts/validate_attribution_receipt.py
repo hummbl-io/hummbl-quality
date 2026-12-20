@@ -4,16 +4,16 @@
 Ensures multi-signal attribution receipts have required fields, valid
 confidence levels, uncertainty text, and do_not_infer boundaries.
 
-Default mode is warning-only. Use --strict to fail on violations.
+Use --strict to fail on validation errors. Input errors always exit with status 2.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
 from typing import Any
 
+from _receipt_cli import invalid_receipt, run_receipt_cli
 from _schema_shape import check_schema_shape
 
 SCHEMA_PATH = (
@@ -51,7 +51,10 @@ def _violation(gate: str, message: str, severity: str = "error") -> dict[str, st
     return {"gate": gate, "message": message, "severity": severity}
 
 
-def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
+def validate_attribution(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        return invalid_receipt("G-SCHEMA-VALID", "$: expected type object")
+
     violations: list[dict[str, str]] = []
 
     # G-SCHEMA-VALID: schema/implementation parity (unknown top-level or
@@ -70,10 +73,8 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-CONFIDENCE-VALID
     confidence = payload.get("confidence")
-    if confidence not in VALID_CONFIDENCE:
-        violations.append(
-            _violation("G-CONFIDENCE-VALID", f"invalid confidence: {confidence}")
-        )
+    if not isinstance(confidence, str) or confidence not in VALID_CONFIDENCE:
+        violations.append(_violation("G-CONFIDENCE-VALID", "invalid confidence"))
 
     # G-UNCERTAINTY-REQUIRED
     uncertainty = payload.get("uncertainty")
@@ -86,10 +87,8 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-SUBJECT-TYPE-VALID
     subject_type = payload.get("subject_type")
-    if subject_type not in VALID_SUBJECT_TYPES:
-        violations.append(
-            _violation("G-SUBJECT-TYPE-VALID", f"invalid subject_type: {subject_type}")
-        )
+    if not isinstance(subject_type, str) or subject_type not in VALID_SUBJECT_TYPES:
+        violations.append(_violation("G-SUBJECT-TYPE-VALID", "invalid subject_type"))
 
     # G-SIGNALS-PRESENT
     signals = payload.get("signals")
@@ -105,7 +104,7 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
     # G-DO-NOT-INFER-FOR-INFERRED-ATTRIBUTION
     do_not_infer = payload.get("do_not_infer", [])
-    if confidence in {"strong", "moderate", "weak"} and (
+    if confidence in ("strong", "moderate", "weak") and (
         not isinstance(do_not_infer, list) or len(do_not_infer) == 0
     ):
         violations.append(
@@ -151,19 +150,12 @@ def validate_attribution(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "receipt_path", help="Path to an agent attribution evidence JSON file"
+    return run_receipt_cli(
+        validate_attribution,
+        argv,
+        description=__doc__,
+        path_help="Path to an agent attribution evidence JSON file",
     )
-    parser.add_argument("--strict", action="store_true", help="Exit non-zero on errors")
-    args = parser.parse_args(argv)
-
-    with Path(args.receipt_path).open("r", encoding="utf-8") as f:
-        payload = json.load(f)
-
-    result = validate_attribution(payload)
-    print(json.dumps(result, indent=2, sort_keys=True))
-    return 1 if args.strict and not result["valid"] else 0
 
 
 if __name__ == "__main__":

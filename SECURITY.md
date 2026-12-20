@@ -6,7 +6,9 @@ If you discover a security vulnerability in this repository, please report it re
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Instead, email: security@hummbl.io
+Email security@hummbl.io or use the
+[HUMMBL organization reporting address](https://github.com/hummbl-io/.github/blob/main/SECURITY.md).
+Remove credentials and private receipt data from any examples.
 
 Include:
 - Description of the vulnerability
