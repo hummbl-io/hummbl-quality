@@ -4,16 +4,17 @@
 Ensures author/reviewer lane independence, CI state, human approval boundary,
 and merge decision are consistent. Blocks self-review patterns.
 
-Default mode is warning-only. Use --strict to fail on violations.
+Use --strict to fail on validation errors. Input errors always exit with status 2.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from _receipt_cli import invalid_receipt, run_receipt_cli
 
 VALID_AGENTIC_STATES = {"declared", "inferred", "unknown", "not_agentic"}
 VALID_LANE_TYPES = {"human", "agent", "bot", "unknown"}
@@ -121,6 +122,9 @@ def _schema_violations(payload: Any) -> list[dict[str, str]]:
 
 
 def validate_review_independence(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        return invalid_receipt("G-SCHEMA-PARITY", "$: expected type object")
+
     violations: list[dict[str, str]] = []
 
     # The checked-in JSON Schema is the structural contract. Validate it first
@@ -133,8 +137,6 @@ def validate_review_independence(payload: Any) -> dict[str, Any]:
             "warning_count": 0,
             "violations": violations,
         }
-
-    assert isinstance(payload, dict)
 
     required = (
         "schema_version",
@@ -295,19 +297,12 @@ def validate_review_independence(payload: Any) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "receipt_path", help="Path to a PR review independence receipt JSON file"
+    return run_receipt_cli(
+        validate_review_independence,
+        argv,
+        description=__doc__,
+        path_help="Path to a PR review independence receipt JSON file",
     )
-    parser.add_argument("--strict", action="store_true", help="Exit non-zero on errors")
-    args = parser.parse_args(argv)
-
-    with Path(args.receipt_path).open("r", encoding="utf-8") as f:
-        payload = json.load(f)
-
-    result = validate_review_independence(payload)
-    print(json.dumps(result, indent=2, sort_keys=True))
-    return 1 if args.strict and not result["valid"] else 0
 
 
 if __name__ == "__main__":
